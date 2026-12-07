@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Spesial Tahun Baru - Mobile Game Card</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 65%, #05070c 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-game {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+    .gold-border {
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.25), inset 0 0 15px rgba(250, 204, 21, 0.15);
+    }
+    .card-glow {
+      animation: pulseGlow 3s infinite alternate;
+    }
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 25px rgba(139, 92, 246, 0.35), 0 0 50px rgba(236, 72, 153, 0.15); }
+      100% { box-shadow: 0 0 38px rgba(250, 204, 21, 0.45), 0 0 65px rgba(139, 92, 246, 0.3); }
+    }
+    .float-anim {
+      animation: floatUpDown 3.5s ease-in-out infinite;
+    }
+    @keyframes floatUpDown {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .slide-fade {
+      animation: fadeScale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeScale {
+      from { opacity: 0.3; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .btn-3d {
+      transition: all 0.12s ease;
+      box-shadow: 0 4px 0 #b45309;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #b45309;
+    }
+    .btn-3d-purple {
+      transition: all 0.12s ease;
+      box-shadow: 0 4px 0 #4c1d95;
+    }
+    .btn-3d-purple:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #4c1d95;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="text-white flex items-center justify-center p-3 sm:p-6 relative">
+
+  <!-- Canvas Kembang Api -->
+  <canvas id="fireworksCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Kontainer Utama Kartu Game -->
+  <main class="relative z-10 w-full max-w-lg bg-slate-900/90 backdrop-blur-xl border-2 border-amber-400/60 rounded-3xl p-4 sm:p-6 card-glow">
+    
+    <!-- Top HUD Bar (Status Pemain) -->
+    <div class="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-2xl px-3 py-2 mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-300 p-0.5 flex items-center justify-center shadow-md">
+          <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center text-lg">
+            👑
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="playerNameDisplay" class="font-bold text-sm text-amber-300">Sultan_Mabar</span>
+            <button onclick="editPlayerName()" title="Ganti Nickname" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded-md transition">
+              ✏️
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span class="px-1.5 py-0.2 bg-purple-600/40 text-purple-300 border border-purple-500/40 rounded font-semibold">LV. 2027</span>
+            <span>•</span>
+            <span class="text-emerald-400 font-semibold">● Online</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resource Bar -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1 bg-slate-900 border border-cyan-500/30 px-2.5 py-1 rounded-xl text-xs font-bold text-cyan-300">
+          <span>💎</span>
+          <span id="diamondCount">2,027</span>
+        </div>
+        <div class="flex items-center gap-1 bg-slate-900 border border-amber-500/30 px-2.5 py-1 rounded-xl text-xs font-bold text-amber-300">
+          <span>🎟️</span>
+          <span id="ticketCount">10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header Banner Ucapan -->
+    <div class="text-center mb-4">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/20 via-pink-500/20 to-purple-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold tracking-wider uppercase mb-1.5">
+        <span>✨ LIMITED NEW YEAR EVENT ✨</span>
+      </div>
+      <h1 class="font-game text-2xl sm:text-3xl font-bold bg-gradient-to-r from-yellow-200 via-amber-400 to-orange-400 bg-clip-text text-transparent drop-shadow">
+        HAPPY NEW YEAR!
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-300 mt-1">
+        Semoga tahun ini <span class="text-amber-300 font-semibold">winstreak terus</span>, sinyal hijau, dan gacha anti ampas!
+      </p>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- TEMPAT GAMBAR BESAR DI TENGAH (5 GAMBAR LUCU & CUSTOMABLE) -->
+    <!-- ========================================================== -->
+    <div class="relative bg-slate-950 border-2 border-amber-400/50 rounded-2xl overflow-hidden gold-border mb-4">
+      
+      <!-- Badge Rarity & Tombol Ganti Foto Cepat -->
+      <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <span id="slideBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-lg">
+            SSR • 1/5
+          </span>
+          <span id="customTag" class="hidden px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/90 text-slate-950 shadow">
+            CUSTOM
+          </span>
+        </div>
+
+        <button onclick="openEditorModal()" class="flex items-center gap-1.5 bg-slate-900/90 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-amber-400/60 px-2.5 py-1 rounded-lg text-xs font-bold backdrop-blur-md transition shadow-lg">
+          <span>🖼️</span>
+          <span>Ganti Foto</span>
+        </button>
+      </div>
+
+      <!-- Area Tampilan Gambar Besar -->
+      <div id="imageStage" class="relative w-full h-72 sm:h-80 flex items-center justify-center bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 overflow-hidden select-none">
+        <!-- Konten Gambar / SVG di-render lewat JS -->
+      </div>
+
+      <!-- Tombol Navigasi Kiri & Kanan -->
+      <button onclick="prevSlide()" aria-label="Gambar Sebelumnya" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-900/80 hover:bg-amber-400 hover:text-slate-950 text-white border border-slate-700 flex items-center justify-center font-bold shadow-lg transition">
+        ❮
+      </button>
+      <button onclick="nextSlide()" aria-label="Gambar Berikutnya" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-900/80 hover:bg-amber-400 hover:text-slate-950 text-white border border-slate-700 flex items-center justify-center font-bold shadow-lg transition">
+        ❯
+      </button>
+
+      <!-- Caption Lucu di Bagian Bawah Gambar -->
+      <div class="bg-slate-900/95 border-t border-slate-800 px-4 py-3 text-center">
+        <h2 id="slideTitle" class="font-game text-base sm:text-lg text-amber-300 font-bold">
+          Judul Meme Game
+        </h2>
+        <p id="slideDesc" class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">
+          Deskripsi lucu di sini.
+        </p>
+      </div>
+    </div>
+
+    <!-- Thumbnail Selector (5 Slot Gambar) -->
+    <div class="grid grid-cols-5 gap-2 mb-5" id="thumbnailGrid">
+      <!-- Diisi otomatis oleh JavaScript -->
+    </div>
+
+    <!-- Tombol Aksi Game -->
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="claimReward()" id="claimBtn" class="btn-3d bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>🎁</span>
+        <span id="claimBtnText">Klaim Angpao</span>
+      </button>
+
+      <button onclick="openEditorModal()" class="btn-3d-purple bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs sm:text-sm py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>📸</span>
+        <span>Custom 5 Foto</span>
+      </button>
+    </div>
+
+    <!-- Footer Kecil -->
+    <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+      <span>Geser gambar atau klik slot 1-5</span>
+      <button onclick="copyGreeting()" class="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1">
+        <span>📋</span> <span id="copyText">Salin Ucapan</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ========================================================== -->
+  <!-- MODAL EDITOR FOTO CUSTOM (UPLOAD FILE / URL / EDIT TEKS)   -->
+  <!-- ========================================================== -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl w-full max-w-md p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div>
+          <h3 class="font-game text-lg font-bold text-amber-300">🛠️ Studio Custom Foto</h3>
+          <p class="text-xs text-slate-400">Pilih slot 1–5 lalu upload foto atau tempel link</p>
+        </div>
+        <button onclick="closeEditorModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-rose-500 text-slate-300 hover:text-white flex items-center justify-center font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Pilih Slot Foto 1 - 5 -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-300 mb-1.5">Pilih Slot Gambar:</label>
+        <div class="grid grid-cols-5 gap-1.5" id="modalSlotTabs">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <!-- Preview Mini -->
+      <div class="mb-4 bg-slate-950 border border-slate-800 rounded-2xl p-2 flex flex-col items-center">
+        <div id="modalPreviewBox" class="w-full h-40 rounded-xl overflow-hidden flex items-center justify-center bg-slate-900">
+          <!-- Preview gambar -->
+        </div>
+      </div>
+
+      <!-- Opsi 1: Upload dari Galeri / Komputer -->
+      <div class="mb-3">
+        <label class="block text-xs font-bold text-amber-300 mb-1">1. Upload Foto dari HP / PC:</label>
+        <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 bg-slate-800 hover:bg-slate-700 border border-dashed border-amber-400/60 rounded-xl cursor-pointer text-xs font-semibold text-amber-200 transition">
+          <span>📁 Pilih File Gambar (JPG, PNG, WEBP, GIF)</span>
+          <input type="file" id="fileUploadInput" accept="image/*" class="hidden" onchange="handleFileUpload(event)" />
+        </label>
+      </div>
+
+      <!-- Opsi 2: Input URL Gambar -->
+      <div class="mb-3">
+        <label class="block text-xs font-bold text-cyan-300 mb-1">2. Atau Tempel Link URL Gambar:</label>
+        <div class="flex gap-2">
+          <input type="url" id="urlInput" placeholder="https://contoh.com/foto-lucu.jpg" class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+          <button onclick="applyImageUrl()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl transition">
+            Pakai
+          </button>
+        </div>
+      </div>
+
+      <!-- Edit Judul & Caption -->
+      <div class="space-y-2.5 mb-4 pt-2 border-t border-slate-800">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Judul Kartu:</label>
+          <input type="text" id="titleInput" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Caption Lucu:</label>
+          <textarea id="descInput" rows="2" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Tombol Simpan & Reset -->
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="resetCurrentSlide()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-xs font-bold text-slate-300 hover:text-white transition">
+          ↺ Reset Slot Ini
+        </button>
+        <div class="flex gap-2">
+          <button onclick="resetAllSlides()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 transition">
+            Reset Semua
+          </button>
+          <button onclick="saveTextAndClose()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 text-xs font-extrabold shadow-lg transition">
+            ✅ Selesai
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA 5 GAMBAR LUCU BAWAAN (BISA DIGANTI URL / FILE FOTO CUSTOM DI SINI)
+    // =========================================================================
+    const defaultSlides = [
+      {
+        badge: "SSR • 1/5",
+        title: "Gacha Resolusi Tahun Baru",
+        desc: "Niatnya narik karakter bintang 5 di awal tahun, eh yang keluar malah ampas berbalut kembang api!",
+        emoji: "🎰",
+        image: null, // <-- Ganti null dengan "nama-foto1.jpg" atau URL gambar jika ingin permanen
+        svg: `
+          <svg viewBox="0 0 400 260" class="w-full h-full float-anim">
+            <defs>
+              <radialGradient id="g1" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#facc15" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="200" cy="130" r="115" fill="url(#g1)"/>
+            <rect x="115" y="55" width="170" height="145" rx="22" fill="#1e293b" stroke="#facc15" stroke-width="4"/>
+            <rect x="135" y="75" width="130" height="75" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="160" y="122" font-size="34" text-anchor="middle">💩</text>
+            <text x="200" y="122" font-size="34" text-anchor="middle">🪨</text>
+            <text x="240" y="122" font-size="34" text-anchor="middle">🧦</text>
+            <rect x="150" y="162" width="100" height="24" rx="12" fill="#ef4444"/>
+            <text x="200" y="178" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">RATE OFF 99.9%</text>
+            <line x1="285" y1="120" x2="315" y2="85" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="318" cy="82" r="12" fill="#f43f5e"/>
+            <text x="75" y="75" font-size="24">✨</text>
+            <text x="325" y="185" font-size="26">🎆</text>
+            <text x="80" y="195" font-size="22">😭</text>
+          </svg>
+        `
+      },
+      {
+        badge: "BOSS RAID • 2/5",
+        title: "Final Boss: Alarm 1 Januari",
+        desc: "Begadang push rank sampai subuh demi tahun baru, paginya dibantai Boss Alarm Pagi tanpa ampun.",
+        emoji: "⏰",
+        image: null, // <-- Ganti null dengan "nama-foto2.jpg" atau URL gambar
+        svg: `
+          <svg viewBox="0 0 400 260" class="w-full h-full float-anim">
+            <rect x="90" y="25" width="220" height="14" rx="7" fill="#334155"/>
+            <rect x="92" y="27" width="205" height="10" rx="5" fill="#ef4444"/>
+            <text x="200" y="20" fill="#fca5a5" font-size="11" font-weight="bold" text-anchor="middle">BOSS HP: 999,999 / 999,999</text>
+            <circle cx="200" cy="135" r="65" fill="#dc2626" stroke="#facc15" stroke-width="5"/>
+            <circle cx="200" cy="135" r="50" fill="#fef2f2"/>
+            <path d="M145 75 L165 92 M255 75 L235 92" stroke="#facc15" stroke-width="8" stroke-linecap="round"/>
+            <path d="M175 118 L192 126 M225 118 L208 126" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="183" cy="130" r="5" fill="#0f172a"/>
+            <circle cx="217" cy="130" r="5" fill="#0f172a"/>
+            <path d="M180 155 Q200 140 220 155" stroke="#dc2626" stroke-width="4" fill="none"/>
+            <text x="95" y="110" fill="#fde047" font-size="16" font-weight="bold" transform="rotate(-15 95 110)">KRINGGG!!</text>
+            <text x="265" y="185" fill="#fde047" font-size="15" font-weight="bold" transform="rotate(12 265 185)">BANGUN WOI!</text>
+            <text x="95" y="210" font-size="28">🛌💤</text>
+          </svg>
+        `
+      },
+      {
+        badge: "BUFF • 3/5",
+        title: "Full Buff Bakar-Bakaran",
+        desc: "HP +5000, Armor +300, tapi Agility turun drastis gara-gara kekenyangan sosis dan jagung bakar.",
+        emoji: "🍢",
+        image: null, // <-- Ganti null dengan "nama-foto3.jpg" atau URL gambar
+        svg: `
+          <svg viewBox="0 0 400 260" class="w-full h-full float-anim">
+            <ellipse cx="200" cy="205" rx="95" ry="22" fill="#475569"/>
+            <path d="M155 195 Q175 130 200 165 Q220 120 245 195 Z" fill="#f97316"/>
+            <path d="M175 195 Q195 150 205 175 Q218 145 230 195 Z" fill="#facc15"/>
+            <line x1="115" y1="145" x2="285" y2="85" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+            <rect x="150" y="116" width="26" height="18" rx="8" fill="#ef4444" transform="rotate(-20 150 116)"/>
+            <rect x="188" y="102" width="26" height="18" rx="8" fill="#eab308" transform="rotate(-20 188 102)"/>
+            <rect x="226" y="88" width="26" height="18" rx="8" fill="#22c55e" transform="rotate(-20 226 88)"/>
+            <rect x="65" y="45" width="115" height="24" rx="8" fill="#16a34a"/>
+            <text x="122" y="61" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">▲ KENYANG +999%</text>
+            <rect x="225" y="45" width="115" height="24" rx="8" fill="#dc2626"/>
+            <text x="282" y="61" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">▼ NGANTUK +500%</text>
+          </svg>
+        `
+      },
+      {
+        badge: "PING 1ms • 4/5",
+        title: "Doa Mabar: Sinyal Hijau Abadi",
+        desc: "Semoga di tahun baru tidak ada lagi teriakan 'LAG WOI LAG!' saat war penentuan di menit akhir.",
+        emoji: "📶",
+        image: null, // <-- Ganti null dengan "nama-foto4.jpg" atau URL gambar
+        svg: `
+          <svg viewBox="0 0 400 260" class="w-full h-full float-anim">
+            <rect x="125" y="155" width="22" height="35" rx="5" fill="#22c55e"/>
+            <rect x="157" y="135" width="22" height="55" rx="5" fill="#22c55e"/>
+            <rect x="189" y="110" width="22" height="80" rx="5" fill="#22c55e"/>
+            <rect x="221" y="85" width="22" height="105" rx="5" fill="#22c55e"/>
+            <rect x="253" y="60" width="22" height="130" rx="5" fill="#4ade80" stroke="#fef08a" stroke-width="2"/>
+            <rect x="135" y="202" width="130" height="26" rx="13" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+            <text x="200" y="219" fill="#6ee7b7" font-size="13" font-weight="bold" text-anchor="middle">PING: 1 ms (DEWA)</text>
+            <text x="90" y="95" font-size="30">🚀</text>
+            <text x="305" y="115" font-size="30">🏆</text>
+          </svg>
+        `
+      },
+      {
+        badge: "PATCH 2027 • 5/5",
+        title: "Patch Notes Tahun Baru",
+        desc: "Bug 'Dompet Tipis' diperbaiki. Skill 'Rezeki Lancar' & 'Mabar Menang Terus' resmi di-buff!",
+        emoji: "📜",
+        image: null, // <-- Ganti null dengan "nama-foto5.jpg" atau URL gambar
+        svg: `
+          <svg viewBox="0 0 400 260" class="w-full h-full float-anim">
+            <rect x="95" y="38" width="210" height="184" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+            <rect x="95" y="38" width="210" height="36" rx="14" fill="#0284c7"/>
+            <text x="200" y="61" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">NEW YEAR PATCH v2027.1</text>
+            <text x="115" y="102" fill="#4ade80" font-size="13" font-weight="bold">[+] BUFF: Rezeki & Hoki +200%</text>
+            <text x="115" y="130" fill="#4ade80" font-size="13" font-weight="bold">[+] BUFF: Winrate Mabar +100%</text>
+            <text x="115" y="158" fill="#facc15" font-size="13" font-weight="bold">[!] FIX: Bug Teman Toxic</text>
+            <text x="115" y="186" fill="#f472b6" font-size="13" font-weight="bold">[★] EVENT: Angpao Sultan</text>
+          </svg>
+        `
+      }
+    ];
+
+    const STORAGE_KEY = "newyear_game_card_slides_v1";
+    let slides = [];
+    let currentIndex = 0;
+    let editorIndex = 0;
+    let rewardClaimed = false;
+
+    function loadSlides() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          slides = defaultSlides.map((def, idx) => ({
+            ...def,
+            ...(parsed[idx] || {})
+          }));
+          return;
+        }
+      } catch (e) {
+        console.warn("Gagal memuat penyimpanan lokal:", e);
+      }
+      slides = JSON.parse(JSON.stringify(defaultSlides));
+    }
+
+    function saveSlides() {
+      try {
+        const toSave = slides.map(s => ({
+          title: s.title,
+          desc: s.desc,
+          image: s.image
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {
+        alert("Ukuran foto terlalu besar untuk disimpan otomatis di browser. Coba gunakan foto dengan ukuran lebih kecil atau link URL gambar.");
+      }
+    }
+
+    function renderStage() {
+      const slide = slides[currentIndex];
+      const stage = document.getElementById("imageStage");
+      const badge = document.getElementById("slideBadge");
+      const customTag = document.getElementById("customTag");
+      const title = document.getElementById("slideTitle");
+      const desc = document.getElementById("slideDesc");
+
+      badge.textContent = slide.badge;
+      title.textContent = slide.title;
+      desc.textContent = slide.desc;
+
+      if (slide.image) {
+        customTag.classList.remove("hidden");
+        stage.innerHTML = `
+          <img src="${slide.image}" alt="${slide.title}" class="w-full h-full object-cover slide-fade" />
+        `;
+      } else {
+        customTag.classList.add("hidden");
+        stage.innerHTML = `
+          <div class="w-full h-full flex items-center justify-center p-3 slide-fade">
+            ${slide.svg}
+          </div>
+        `;
+      }
+
+      renderThumbnails();
+    }
+
+    function renderThumbnails() {
+      const grid = document.getElementById("thumbnailGrid");
+      grid.innerHTML = slides.map((s, idx) => {
+        const active = idx === currentIndex;
+        return `
+          <button onclick="goToSlide(${idx})" class="relative h-14 rounded-xl overflow-hidden border-2 transition cursor-pointer flex items-center justify-center bg-slate-950 ${
+            active
+              ? "border-amber-400 scale-105 shadow-md shadow-amber-400/30"
+              : "border-slate-800 opacity-65 hover:opacity-100"
+          }">
+            ${
+              s.image
+                ? `<img src="${s.image}" class="w-full h-full object-cover" alt="Slot ${idx + 1}" />`
+                : `<span class="text-xl">${s.emoji}</span>`
+            }
+            <span class="absolute bottom-0.5 right-1 text-[9px] font-extrabold bg-black/70 text-amber-300 px-1 rounded">
+              ${idx + 1}
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function goToSlide(index) {
+      currentIndex = index;
+      renderStage();
+    }
+
+    function nextSlide() {
+      currentIndex = (currentIndex + 1) % slides.length;
+      renderStage();
+    }
+
+    function prevSlide() {
+      currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+      renderStage();
+    }
+
+    // =========================================================================
+    // FITUR CUSTOM FOTO (MODAL EDITOR)
+    // =========================================================================
+    function openEditorModal() {
+      editorIndex = currentIndex;
+      document.getElementById("editorModal").classList.remove("hidden");
+      document.getElementById("editorModal").classList.add("flex");
+      renderEditorModal();
+    }
+
+    function closeEditorModal() {
+      document.getElementById("editorModal").classList.add("hidden");
+      document.getElementById("editorModal").classList.remove("flex");
+    }
+
+    function selectEditorSlot(idx) {
+      slides[editorIndex].title = document.getElementById("titleInput").value.trim() || defaultSlides[editorIndex].title;
+      slides[editorIndex].desc = document.getElementById("descInput").value.trim() || defaultSlides[editorIndex].desc;
+      saveSlides();
+
+      editorIndex = idx;
+      currentIndex = idx;
+      renderStage();
+      renderEditorModal();
+    }
+
+    function renderEditorModal() {
+      const s = slides[editorIndex];
+
+      const tabs = document.getElementById("modalSlotTabs");
+      tabs.innerHTML = slides.map((item, idx) => `
+        <button onclick="selectEditorSlot(${idx})" class="py-2 rounded-xl text-xs font-extrabold border transition ${
+          idx === editorIndex
+            ? "bg-amber-400 text-slate-950 border-amber-300"
+            : "bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700"
+        }">
+          Foto ${idx + 1}
+        </button>
+      `).join("");
+
+      const preview = document.getElementById("modalPreviewBox");
+      if (s.image) {
+        preview.innerHTML = `<img src="${s.image}" class="w-full h-full object-contain" alt="Preview" />`;
+      } else {
+        preview.innerHTML = `<div class="w-full h-full p-2 flex items-center justify-center">${s.svg}</div>`;
+      }
+
+      document.getElementById("urlInput").value = s.image && s.image.startsWith("http") ? s.image : "";
+      document.getElementById("titleInput").value = s.title;
+      document.getElementById("descInput").value = s.desc;
+      document.getElementById("fileUploadInput").value = "";
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+
+          slides[editorIndex].image = compressedDataUrl;
+          saveSlides();
+          renderStage();
+          renderEditorModal();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyImageUrl() {
+      const url = document.getElementById("urlInput").value.trim();
+      if (!url) return;
+      slides[editorIndex].image = url;
+      saveSlides();
+      renderStage();
+      renderEditorModal();
+    }
+
+    function saveTextAndClose() {
+      slides[editorIndex].title = document.getElementById("titleInput").value.trim() || defaultSlides[editorIndex].title;
+      slides[editorIndex].desc = document.getElementById("descInput").value.trim() || defaultSlides[editorIndex].desc;
+      saveSlides();
+      renderStage();
+      closeEditorModal();
+    }
+
+    function resetCurrentSlide() {
+      slides[editorIndex] = JSON.parse(JSON.stringify(defaultSlides[editorIndex]));
+      saveSlides();
+      renderStage();
+      renderEditorModal();
+    }
+
+    function resetAllSlides() {
+      slides = JSON.parse(JSON.stringify(defaultSlides));
+      localStorage.removeItem(STORAGE_KEY);
+      renderStage();
+      renderEditorModal();
+    }
+
+    // =========================================================================
+    // INTERAKSI GAME (NICKNAME, KLAIM HADIAH, SALIN UCAPAN, SWIPE)
+    // =========================================================================
+    function editPlayerName() {
+      const current = document.getElementById("playerNameDisplay").textContent;
+      const next = prompt("Masukkan Nickname Game kamu:", current);
+      if (next && next.trim()) {
+        document.getElementById("playerNameDisplay").textContent = next.trim();
+      }
+    }
+
+    function claimReward() {
+      launchFireworks();
+      if (!rewardClaimed) {
+        rewardClaimed = true;
+        document.getElementById("diamondCount").textContent = "9,999+";
+        document.getElementById("ticketCount").textContent = "99";
+        document.getElementById("claimBtnText").textContent = "Angpao Diklaim!";
+      } else {
+        document.getElementById("claimBtnText").textContent = "Kembang Api Lagi!";
+      }
+    }
+
+    function copyGreeting() {
+      const name = document.getElementById("playerNameDisplay").textContent;
+      const text = `🎆 HAPPY NEW YEAR! 🎆\nDari: ${name} (LV.2027)\nSemoga di tahun baru ini winstreak terus, ping hijau 1ms, dan gacha wangi anti ampas! 🎮🔥`;
+      navigator.clipboard?.writeText(text);
+      const label = document.getElementById("copyText");
+      label.textContent = "Tersalin!";
+      setTimeout(() => (label.textContent = "Salin Ucapan"), 2000);
+    }
+
+    let touchStartX = 0;
+    const stageEl = document.getElementById("imageStage");
+    stageEl.addEventListener("touchstart", e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    stageEl.addEventListener("touchend", e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        diff < 0 ? nextSlide() : prevSlide();
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // EFEK KEMBANG API CANVAS
+    // =========================================================================
+    const canvas = document.getElementById("fireworksCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function createBurst(x, y) {
+      const colors = ["#facc15", "#f43f5e", "#38bdf8", "#a855f7", "#4ade80"];
+      for (let i = 0; i < 45; i++) {
+        const angle = (Math.PI * 2 * i) / 45;
+        const speed = 2 + Math.random() * 4.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function launchFireworks() {
+      createBurst(window.innerWidth * 0.3, window.innerHeight * 0.3);
+      setTimeout(() => createBurst(window.innerWidth * 0.7, window.innerHeight * 0.25), 200);
+      setTimeout(() => createBurst(window.innerWidth * 0.5, window.innerHeight * 0.4), 400);
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.alpha -= 0.018;
+        if (p.alpha <= 0) {
+          particles.splice(idx, 1);
+        } else {
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateFireworks);
+    }
+
+    loadSlides();
+    renderStage();
+    animateFireworks();
+  </script>
+</body>
+</html>
